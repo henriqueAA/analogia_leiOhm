@@ -1,0 +1,477 @@
+/* A Frota de Caminhões — analogia para tensão, corrente e potência */
+
+:root {
+  --fundo: #eef2f7;
+  --papel: #ffffff;
+  --borda: #d5dce6;
+  --texto: #1d2733;
+  --texto-fraco: #5b6878;
+  --acento: #1f6feb;
+  --acento-suave: #e6efff;
+  --caixa: #f5a524;
+  --loja-1: #e8543f;
+  --loja-2: #7b52d3;
+  --loja-3: #17a67a;
+  --raio: 10px;
+  --sombra: 0 1px 3px rgba(20, 35, 60, .10), 0 8px 24px rgba(20, 35, 60, .06);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.topo {
+  padding: 18px 24px 10px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.topo h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  letter-spacing: -.01em;
+}
+
+.tag {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-size: .62em;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+.subtitulo {
+  margin: 4px 0 0;
+  color: var(--texto-fraco);
+  font-size: .95rem;
+}
+
+.subtitulo strong { color: var(--texto); }
+
+/* ---------- Layout ---------- */
+
+.palco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 18px;
+  align-items: start;
+  padding: 8px 24px 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.cena {
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 10px 10px 4px;
+  overflow: hidden;
+}
+
+#canvas {
+  display: block;
+  width: 100%;
+  height: clamp(460px, 78vh, 1000px);
+  border-radius: 6px;
+}
+
+
+.escala {
+  margin: 2px 4px 6px;
+  font-size: .8rem;
+  color: var(--texto-fraco);
+  text-align: right;
+}
+
+/* ---------- Painel ---------- */
+
+.painel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.grupo {
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 14px 16px 16px;
+}
+
+.grupo h2 {
+  margin: 0 0 12px;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--texto-fraco);
+}
+
+.leve { text-transform: none; letter-spacing: 0; opacity: .8; }
+
+.campo { margin-bottom: 16px; }
+.campo:last-child { margin-bottom: 0; }
+
+.rotulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+.rotulo output {
+  font-variant-numeric: tabular-nums;
+  color: var(--acento);
+  font-weight: 700;
+}
+
+.dica {
+  margin: 6px 0 0;
+  font-size: .8rem;
+  color: var(--texto-fraco);
+}
+
+/* ---------- Sliders ---------- */
+
+input[type="range"] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--acento);
+  cursor: pointer;
+}
+
+/* ---------- Botões segmentados ---------- */
+
+.segmentado {
+  display: flex;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.seg {
+  flex: 1;
+  padding: 7px 4px;
+  border: 0;
+  background: var(--papel);
+  color: var(--texto-fraco);
+  font: inherit;
+  font-weight: 600;
+  font-size: .88rem;
+  cursor: pointer;
+}
+
+.seg + .seg { border-left: 1px solid var(--borda); }
+.seg:hover { background: #f3f6fa; }
+
+.seg.ativo {
+  background: var(--acento-suave);
+  color: var(--acento);
+  box-shadow: inset 0 -2px 0 var(--acento);
+}
+
+/* ---------- Resistores ---------- */
+
+.resistor {
+  padding: 10px 0;
+  border-top: 1px dashed var(--borda);
+}
+
+.resistor:first-child { border-top: 0; padding-top: 0; }
+
+.resistor .rotulo { align-items: center; }
+
+.pastilha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ponto {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex: none;
+}
+
+/* ---------- Leituras ---------- */
+
+.leituras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cartao {
+  background: #f5f8fc;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.cartao .nome {
+  display: block;
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--texto-fraco);
+}
+
+.cartao .valor {
+  display: block;
+  font-size: 1.14rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-top: 2px;
+}
+
+.cartao .caixas {
+  display: block;
+  font-size: .72rem;
+  color: var(--texto-fraco);
+}
+
+.linhaLoja {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-top: 1px solid var(--borda);
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.linhaLoja .nomeLoja { font-weight: 700; min-width: 26px; }
+.linhaLoja .dados { color: var(--texto-fraco); margin-left: auto; text-align: right; }
+.linhaLoja .dados b { color: var(--texto); font-weight: 700; }
+
+.selo {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  background: #eaf7f1;
+  border: 1px solid #b8e3d0;
+  border-radius: 8px;
+  font-size: .89rem;
+  font-variant-numeric: tabular-nums;
+  color: #0f6b4b;
+}
+
+/* ---------- Checkbox e botões ---------- */
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .88rem;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.checkbox input { accent-color: var(--acento); width: 16px; height: 16px; }
+
+.botoes { display: flex; gap: 8px; margin-top: 14px; }
+
+.botao {
+  flex: 1;
+  padding: 9px 10px;
+  border: 1px solid var(--acento);
+  border-radius: 8px;
+  background: var(--acento);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botao:hover { filter: brightness(1.07); }
+
+.botao.secundario {
+  background: var(--papel);
+  color: var(--acento);
+}
+
+/* ---------- Legenda ---------- */
+
+.legenda dl { margin: 0; }
+
+.legenda dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 1px solid var(--borda);
+  font-size: .85rem;
+}
+
+.legenda dl > div:first-child { border-top: 0; }
+.legenda dt { font-weight: 600; }
+.legenda dd { margin: 0; color: var(--texto-fraco); }
+
+/* ---------- Responsivo ---------- */
+
+@media (max-width: 1040px) {
+  .palco { grid-template-columns: 1fr; }
+  #canvas { height: clamp(460px, 60vh, 700px); }
+  .painel { max-width: 620px; }
+}
+
+@media (max-width: 560px) {
+  .topo, .palco { padding-left: 12px; padding-right: 12px; }
+  #canvas { height: 460px; }
+}
+
+/* ---------- Abas ---------- */
+
+.abas {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.aba {
+  padding: 9px 18px;
+  border: 0;
+  background: none;
+  color: var(--texto-fraco);
+  font: inherit;
+  font-weight: 600;
+  font-size: .92rem;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.aba:hover { background: #e6ebf2; color: var(--texto); }
+
+.aba.ativa {
+  color: var(--acento);
+  border-bottom-color: var(--acento);
+  background: var(--papel);
+}
+
+.oculto { display: none !important; }
+
+/* ---------- Proporção entre as lojas ---------- */
+
+.duplo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: .9rem;
+}
+
+.duplo .lado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.duplo output {
+  font-variant-numeric: tabular-nums;
+  color: var(--acento);
+  font-weight: 700;
+}
+
+/* ---------- Aba de considerações ---------- */
+
+.documento {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 18px 24px 40px;
+}
+
+.folha {
+  background: var(--papel);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  box-shadow: var(--sombra);
+  padding: 26px 30px 30px;
+  max-width: 940px;
+}
+
+.tituloDoc {
+  margin: 0;
+  font-size: 1.28rem;
+  letter-spacing: -.01em;
+}
+
+.chamada {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: #fff6e6;
+  border: 1px solid #f2d9a8;
+  border-radius: 8px;
+  font-size: .93rem;
+  color: #6b4c12;
+}
+
+.chamada strong { color: #4a340a; }
+
+.folha h3 {
+  margin: 26px 0 10px;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--texto-fraco);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.lista li {
+  padding: 9px 12px 9px 14px;
+  border: 1px solid var(--borda);
+  border-left: 3px solid var(--borda);
+  border-radius: 6px;
+  font-size: .92rem;
+  color: var(--texto-fraco);
+  background: #fbfcfe;
+}
+
+.lista li b { color: var(--texto); font-weight: 700; }
+
+.lista.boa li { border-left-color: #17a67a; }
+.lista.limite li { border-left-color: #e8543f; }
+
+.fecho {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--borda);
+  font-size: .92rem;
+  color: var(--texto-fraco);
+}
+
+@media (max-width: 560px) {
+  .documento { padding-left: 12px; padding-right: 12px; }
+  .folha { padding: 18px 16px 22px; }
+  .abas { overflow-x: auto; }
+}

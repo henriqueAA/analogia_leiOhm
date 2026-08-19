@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Frota de Caminhões — Tensão, Corrente e Energia</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+  <h1>A Frota de Caminhões <span class="tag">circuito em série</span></h1>
+  <p class="subtitulo">
+    Cada <strong>caminhão</strong> é um pacote de carga. Cada <strong>caixa</strong> é energia.
+    A <strong>tensão</strong> é quantas caixas cada caminhão leva.
+  </p>
+
+  <nav class="abas" role="tablist" aria-label="Seções">
+    <button type="button" class="aba ativa" role="tab" id="abaSim"
+            aria-selected="true" aria-controls="painelSim" data-alvo="painelSim">Simulação</button>
+    <button type="button" class="aba" role="tab" id="abaCons"
+            aria-selected="false" aria-controls="painelCons" data-alvo="painelCons">Considerações</button>
+  </nav>
+</header>
+
+<main>
+
+<div class="palco" id="painelSim" role="tabpanel" aria-labelledby="abaSim">
+
+  <section class="cena">
+    <canvas id="canvas" aria-label="Animação do circuito em série como uma via com caminhões de entrega"></canvas>
+    <p class="escala" id="notaEscala"></p>
+  </section>
+
+  <aside class="painel">
+
+    <div class="grupo">
+      <h2>Indústria <span class="leve">(fonte)</span></h2>
+
+      <div class="campo">
+        <div class="rotulo">
+          <label for="tensao">Caixas por caminhão</label>
+          <output id="tensaoValor">9 caixas</output>
+        </div>
+        <input type="range" id="tensao" min="1" max="24" step="1" value="9">
+        <p class="dica" id="dicaTensao">Cada caminhão chega vazio e recebe 9 caixas.</p>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <h2>Lojas <span class="leve">(resistores)</span></h2>
+
+      <div class="campo">
+        <div class="duplo">
+          <span class="lado">
+            <span class="ponto" style="background:var(--loja-1)"></span>
+            <b>Loja A</b> <output id="propA">40%</output>
+          </span>
+          <span class="lado dir">
+            <output id="propB">60%</output> <b>Loja B</b>
+            <span class="ponto" style="background:var(--loja-2)"></span>
+          </span>
+        </div>
+        <input type="range" id="proporcao" min="10" max="90" step="5" value="40"
+               aria-label="Proporção da cobrança entre as lojas">
+        <p class="dica">Quanto das caixas de cada caminhão fica em cada loja.
+          Não há valor absoluto de resistência aqui — só a proporção.</p>
+      </div>
+    </div>
+
+    <div class="grupo">
+      <h2>Leituras</h2>
+      <div class="leituras" id="leiturasGerais" aria-live="polite"></div>
+      <div id="leiturasLojas"></div>
+      <p class="selo" id="seloLei"></p>
+      <p class="dica" id="notaCorrente">A quantidade de caminhões que passa por segundo é a
+        mesma em todos os pontos da via.</p>
+    </div>
+
+    <div class="grupo">
+      <h2>Exibição</h2>
+
+      <div class="campo">
+        <div class="rotulo">
+          <label for="tempo">Escala de tempo</label>
+          <output id="tempoValor">1,00×</output>
+        </div>
+        <input type="range" id="tempo" min="0.1" max="2" step="0.05" value="1">
+        <p class="dica">Câmera lenta / avanço rápido. <strong>Não</strong> é a corrente:
+          a frota real não muda de ritmo quando você mexe aqui.</p>
+      </div>
+
+      <label class="checkbox">
+        <input type="checkbox" id="unidades" checked>
+        <span>Mostrar a tensão em volts</span>
+      </label>
+
+      <div class="botoes">
+        <button type="button" id="btnPausar" class="botao">Pausar</button>
+        <button type="button" id="btnReiniciar" class="botao secundario">Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="grupo legenda">
+      <h2>Na analogia</h2>
+      <dl>
+        <div><dt>Indústria</dt><dd>bateria (fonte)</dd></div>
+        <div><dt>Loja</dt><dd>resistor</dd></div>
+        <div><dt>Caminhão</dt><dd>carga <em>q</em></dd></div>
+        <div><dt>Caixa</dt><dd>energia <em>ΔE</em></dd></div>
+        <div><dt>Caixas por caminhão</dt><dd>tensão <em>V</em></dd></div>
+        <div><dt>Caminhões por segundo</dt><dd>corrente <em>I</em></dd></div>
+        <div><dt>Caixas por segundo</dt><dd>potência <em>P</em></dd></div>
+      </dl>
+    </div>
+
+  </aside>
+</div>
+
+<div class="documento oculto" id="painelCons" role="tabpanel" aria-labelledby="abaCons">
+
+  <article class="folha">
+    <h2 class="tituloDoc">Considerações sobre a analogia</h2>
+    <p class="chamada">
+      A frota de caminhões serve para construir intuição sobre tensão, corrente e energia.
+      Ela <strong>não descreve</strong> o comportamento real das cargas em um condutor.
+      Leia os limites abaixo antes de levar qualquer imagem daqui para o circuito real.
+    </p>
+
+    <h3>O que a analogia representa bem</h3>
+    <ul class="lista boa">
+      <li><b>A carga já está no circuito.</b> A fonte entrega energia a ela, não a cria.</li>
+      <li><b>Em série, o fluxo é o mesmo em todo ponto.</b> Passa a mesma quantidade de caminhões por segundo em qualquer trecho.</li>
+      <li><b>Nada de energia se perde na contabilidade.</b> O que sai da fonte é igual à soma do que é entregue.</li>
+      <li><b>Tensão é energia por unidade de carga.</b> Caixas por caminhão, não caixas totais.</li>
+    </ul>
+
+    <h3>Onde a analogia falha</h3>
+    <ul class="lista limite">
+      <li><b>A indústria não fabrica caminhões.</b> Nenhuma carga é criada nem consumida: a mesma frota circula indefinidamente.</li>
+      <li><b>Os caminhões não param para entregar.</b> A carga não estaciona no resistor; ela atravessa sem interrupção.</li>
+      <li><b>As caixas não ficam guardadas na loja.</b> Viram luz e calor no mesmo instante — o resistor não acumula energia.</li>
+      <li><b>A queda de tensão não é propriedade da loja.</b> Ela depende do circuito inteiro: mudar uma loja altera a entrega da outra.</li>
+      <li><b>Tensão é diferença entre dois pontos.</b> Nunca é o "valor" de um ponto isolado nem de um caminhão sozinho.</li>
+      <li><b>Caminhão tem motorista; elétron não.</b> A carga não escolhe caminho nem sabe onde há uma loja — ela é empurrada.</li>
+      <li><b>Caminhões não interagem entre si.</b> Cargas se repelem, e essa interação é essencial no comportamento real.</li>
+      <li><b>A energia não viaja dentro do fio.</b> "Caixas na carroceria" é contabilidade, não o mecanismo físico de transporte.</li>
+      <li><b>O portador é lento, o efeito é imediato.</b> Ao fechar o circuito toda a frota parte junta: a lâmpada acende antes de qualquer carga percorrer o fio.</li>
+      <li><b>Nada aqui armazena energia.</b> Não há capacitância, indutância nem transitório.</li>
+      <li><b>A escala é ilustrativa.</b> Uma corrente comum envolve da ordem de 10<sup>19</sup> portadores por segundo, indistinguíveis entre si.</li>
+      <li><b>A velocidade na tela é escolha de exibição.</b> Câmera lenta ou avanço rápido não representam corrente maior ou menor.</li>
+    </ul>
+
+    <p class="fecho">
+      Use a frota para enxergar o comportamento. Toda relação quantitativa —
+      Lei de Ohm, lei das malhas, lei dos nós — será construída sobre o circuito real,
+      não sobre a estrada.
+    </p>
+  </article>
+
+</div>
+
+</main>
+
+<script src="sim.js"></script>
+</body>
+</html>
