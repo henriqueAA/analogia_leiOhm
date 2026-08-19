@@ -330,7 +330,9 @@ input[type="range"] {
 /* ---------- Responsivo ---------- */
 
 @media (max-width: 1040px) {
-  .palco { grid-template-columns: 1fr; }
+  /* minmax(0,...) impede que o painel force uma coluna maior que a tela
+     e empurre o canvas para fora da área visível. */
+  .palco { grid-template-columns: minmax(0, 1fr); }
   #canvas { height: clamp(460px, 60vh, 700px); }
   .painel { max-width: 620px; }
 }

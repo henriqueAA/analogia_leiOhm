@@ -34,7 +34,7 @@
 
   // Medidas dos prédios em unidades BASE, multiplicadas por geo.esc.
   var FAB = { w: 88, h: 96, doca: 14, telhado: 18 };
-  var LOJA = { w: 168, h: 76, doca: 14 };
+  var LOJA = { w: 168, h: 88, doca: 14 };   // h dá folga entre o texto e a vitrine
 
   var CORES = ['#e8543f', '#7b52d3'];
 
@@ -100,8 +100,18 @@
 
   function construirGeometria(W, H, c) {
     var esc = Math.max(0.6, Math.min(2.2, Math.min(W / 900, H / 560)));
-    var mX = 56 * esc, mT = 58 * esc, mB = 118 * esc;  // mB reserva os medidores
+    var mX = 56 * esc, mT = 58 * esc;
     var x0 = mX, x1 = Math.max(mX + 260 * esc, W - mX);
+    var passo = (x1 - x0) / 3;
+
+    // Em tela estreita as duas caixas de leitura não cabem lado a lado: elas
+    // passam a ser escalonadas em duas alturas, e o rodapé precisa de folga.
+    // A medida usa o PIOR caso (dois dígitos e volts) para que a decisão não
+    // mude a cada toque nos controles — layout estável vale mais que um pixel.
+    var empilhar = larguraTexto('= 24 caixas por caminhão   (24 V)', 13 * esc, 800) +
+      26 * esc > passo - 8 * esc;
+
+    var mB = (empilhar ? 160 : 118) * esc;   // mB reserva os medidores
     var yTop = mT, yBot = Math.max(mT + 220 * esc, H - mB);
     var meiaPista = 16 * esc;
 
@@ -121,7 +131,6 @@
     };
 
     // Duas lojas, sempre. Ficam dentro do anel, em pé sobre a via de entregas.
-    var passo = (x1 - x0) / 3;
     var wLoja = Math.max(56, Math.min(LOJA.w, (passo - 16 * esc) / esc));
     var lojas = [];
     for (var i = 0; i < 2; i++) {
@@ -143,13 +152,17 @@
       { x: (x0 + x1) / 2, y: yTop, ordem: 2 }
     ];
 
-    // Ponto de referência: fica na estrada de retorno, onde o caminhão está
-    // comprovadamente vazio. O zero é uma ESCOLHA, e ela precisa ser visível.
-    var refer = { x: x0 + (x1 - x0) * 0.30, y: yTop, esc: esc };
+    // Ponto de referência: o TERMINAL NEGATIVO da fonte — na via de descida,
+    // logo antes da doca, onde o caminhão vazio chega à indústria. Todo o
+    // retorno (topo, lateral direita) está nesse mesmo potencial, porque a via
+    // não cobra nada; ancorar a marca no próprio terminal é o que torna o
+    // desenho fiel ao circuito. O zero é uma ESCOLHA, e precisa ficar visível.
+    var refer = { x: x0, y: yBat - 52 * esc, esc: esc };
 
     return {
       rota: rota, lojas: lojas, bateria: bateria, trechos: trechos,
-      refer: refer, esc: esc, x0: x0, x1: x1, yTop: yTop, yBot: yBot
+      refer: refer, esc: esc, x0: x0, x1: x1, yTop: yTop, yBot: yBot,
+      empilhar: empilhar
     };
   }
 
@@ -301,9 +314,6 @@
     ctx.fillRect(1, h / 2 - 11, 5, 22);
 
     ctx.restore();
-
-    texto('carrega quem chega vazio', b.bx + FAB.w * esc / 2, b.by - 44 * esc,
-      { tam: 11 * esc, cor: '#7a879a', peso: 600 });
   }
 
   // A loja: toldo listrado, vitrines e porta virada para a via. Mostra a fatia
@@ -405,8 +415,10 @@
       var depois = antes - c.lojas[i].caixas;
       var d = Math.min(46, loja.w / 2 + 12) * esc;
       var yProbe = loja.y + 18 * esc;
-      var yCaixa = loja.y + 34 * esc;
       var alt = 44 * esc;
+      // Em tela estreita a segunda leitura desce uma linha, para não invadir
+      // a primeira. Uma haste liga a caixa às pontas de prova.
+      var yCaixa = loja.y + 34 * esc + (g.empilhar && i ? alt + 10 * esc : 0);
 
       ctx.strokeStyle = '#8f9cad';
       ctx.lineWidth = 1.4 * esc;
@@ -435,40 +447,54 @@
         larguraTexto(linha2, 13 * esc, 800)
       ) + 26 * esc;
 
+      // A caixa segue a loja, mas nunca sai da tela.
+      var xCaixa = Math.max(4 * esc, Math.min(W - larg - 4 * esc, loja.x - larg / 2));
+      var xTexto = xCaixa + larg / 2;
+
+      if (yCaixa > loja.y + 40 * esc) {
+        ctx.strokeStyle = '#8f9cad';
+        ctx.lineWidth = 1.4 * esc;
+        ctx.setLineDash([4 * esc, 4 * esc]);
+        ctx.beginPath();
+        ctx.moveTo(loja.x, yProbe);
+        ctx.lineTo(loja.x, yCaixa);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       ctx.fillStyle = '#ffffff';
       ctx.strokeStyle = CORES[i % CORES.length];
       ctx.lineWidth = 1.6 * esc;
-      rrect(loja.x - larg / 2, yCaixa, larg, alt, 8 * esc);
+      rrect(xCaixa, yCaixa, larg, alt, 8 * esc);
       ctx.fill(); ctx.stroke();
 
-      texto(linha1, loja.x, yCaixa + 16 * esc, { tam: 10.5 * esc, cor: '#7a879a', peso: 600 });
-      texto(linha2, loja.x, yCaixa + 34 * esc, { tam: 13 * esc, cor: '#1d2733', peso: 800 });
+      texto(linha1, xTexto, yCaixa + 16 * esc, { tam: 10.5 * esc, cor: '#7a879a', peso: 600 });
+      texto(linha2, xTexto, yCaixa + 34 * esc, { tam: 13 * esc, cor: '#1d2733', peso: 800 });
 
       antes = depois;
     });
   }
 
-  // Marca do zero: o caminhão está vazio aqui, e é DAQUI que contamos.
+  // Marca do zero: só o símbolo, no terminal negativo da indústria — como
+  // num esquema de circuito. Sem rótulo: a posição já diz o que precisa.
   function desenharReferencia(g) {
-    var esc = g.esc, x = g.refer.x, y = g.refer.y + 30 * esc;
+    var esc = g.esc, y = g.refer.y, x = g.refer.x - 26 * esc;
 
+    // Haste saindo da via para fora do anel, e as três barras do símbolo.
     ctx.strokeStyle = '#8f9cad';
     ctx.lineWidth = 1.4 * esc;
     ctx.beginPath();
-    ctx.moveTo(x, g.refer.y);
+    ctx.moveTo(g.refer.x, y);
     ctx.lineTo(x, y);
     ctx.stroke();
 
     ctx.lineWidth = 2.2 * esc;
     [[14, 0], [9, 5], [4, 10]].forEach(function (l) {
       ctx.beginPath();
-      ctx.moveTo(x - l[0] * esc, y + l[1] * esc);
-      ctx.lineTo(x + l[0] * esc, y + l[1] * esc);
+      ctx.moveTo(x - l[1] * esc, y - l[0] * esc);
+      ctx.lineTo(x - l[1] * esc, y + l[0] * esc);
       ctx.stroke();
     });
-
-    texto('referência escolhida: aqui o caminhão está vazio', x, y + 28 * esc,
-      { tam: 11 * esc, cor: '#7a879a', peso: 600 });
   }
 
   function desenharCaminhao(x, y, ang, caixas, esc) {
@@ -511,7 +537,7 @@
     texto('estrada de retorno — os mesmos caminhões, agora sem caixas', xm, g.yTop - 26 * esc,
       { tam: 12 * esc, cor: '#7a879a', peso: 600 });
     texto('via de entregas — cada caminhão passa pelas duas lojas, sem parar',
-      xm, g.yBot + 96 * esc, { tam: 12 * esc, cor: '#7a879a', peso: 600 });
+      xm, g.yBot + (g.empilhar ? 150 : 96) * esc, { tam: 12 * esc, cor: '#7a879a', peso: 600 });
   }
 
   // =============================================================
@@ -606,13 +632,15 @@
     desenharMedidores(geo, circ);
     desenharFabrica(geo, circ);
     geo.lojas.forEach(function (loja) { desenharLoja(loja, circ); });
-    desenharTrechos(geo);
 
     for (i = 0; i < nCam; i++) {
       var s = (i * passoCam + dist) % geo.rota.total;
       var p = pontoEm(geo.rota, s);
       desenharCaminhao(p.x, p.y, p.ang, cargaEm(geo.rota, s), esc);
     }
+
+    // Depois da frota: são rótulos, e rótulo coberto por caminhão não informa.
+    desenharTrechos(geo);
 
     particulas.forEach(function (p) {
       if (p.t < 0) return;
